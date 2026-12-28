@@ -38,10 +38,12 @@ Exact branch-and-bound over Python-int bitmasks (U <= 40 fits easily):
 
 - Dedupe sets, drop empty and dominated (subset-of-another) sets;
   impossibility and single-set-cover early exits.
-- Upper bound from two deterministic greedy passes.
-- Lower bounds per node: `ceil(uncovered / max set size)` and a greedy
-  maximal packing bound (elements pairwise not co-coverable each need a
-  distinct set).
+- Upper bound from a greedy pass, pruned of redundant sets.
+- Lower bounds per node: a prefix-sum table over sorted set sizes
+  (stronger than `ceil(uncovered / max set size)`) and a greedy maximal
+  packing bound with early exit, adaptive order on heterogeneous sizes.
+- Parent-side bound check and candidate gain filter before recursing;
+  redundant-element reduction on sparse instances.
 - Branch on the uncovered element covered by the fewest sets (some set
   covering it must be taken), trying candidates by descending new
   coverage; memoize visited uncovered masks at their shallowest depth.
@@ -54,7 +56,8 @@ first-uncovered-element branching (~10x slower), IDA* decision search
 Locally measured (shared-CPU VM, Python 3.12; relative only):
 planted-cover instances 0.4-26 ms each depending on planted k; hardest
 uniform-random instances (set size 5-8) ~45 ms each; a max-size batch
-of 64 mixed random instances ~3.0 s total.
+of 64 mixed random instances ~0.85 s total (iteration ~2.8x faster
+than the first version across 30 benchmark distributions).
 
 ## Files
 
